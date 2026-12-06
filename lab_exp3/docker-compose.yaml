@@ -1,0 +1,37 @@
+services:
+  mosquitto:
+    container_name: mosquitto
+    image: eclipse-mosquitto:latest
+    volumes:
+      - ./config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./config/password_file:/mosquitto/config/password_file:rw
+    ports:
+      - "1883:1883"
+
+  captura:
+    container_name: captura
+    image: nicolaka/netshoot
+    network_mode: "service:mosquitto"
+    volumes:
+      - ./capturas:/capturas
+    command: sleep infinity
+
+  sensor:
+    container_name: sensor
+    image: python:3.11-slim
+    depends_on:
+      - mosquitto
+    volumes:
+      - ./gerar_normal.py:/app/gerar_normal.py
+    command: sh -c "pip install -q paho-mqtt && sleep infinity"
+
+  atacante:
+    container_name: atacante
+    image: python:3.11-slim
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_RAW
+    volumes:
+      - ./gerar_dicionario.py:/app/gerar_dicionario.py
+    command: sh -c "apt-get update -qq && apt-get install -y -qq hping3 >/dev/null && pip install -q paho-mqtt && sleep infinity"
