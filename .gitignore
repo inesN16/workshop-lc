@@ -1,0 +1,9 @@
+# Datasets e capturas pesadas
+*.csv
+*.pcap
+*.pkl
+
+# Cache Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
